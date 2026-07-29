@@ -1,0 +1,46 @@
+# Virtual environment (never commit this)
+venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Real secrets — only commit .env.example
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Raw data files (keep the folder, ignore the CSVs)
+data/raw/*
+
+# Agent 4 feedback CSVs (local mirror of raw inventory updates)
+data/raw_feedback/
+
+# Keep curated folder structure but ignore large outputs if needed
+data/curated/*
+
+# Terraform local state and real variable files
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/.terraform.lock.hcl
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Extra safety
+*.parquet
+data/curated/**
+!data/curated/.gitkeep
+!data/raw/.gitkeep

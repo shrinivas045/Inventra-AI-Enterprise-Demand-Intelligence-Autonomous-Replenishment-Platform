@@ -1,0 +1,20 @@
+# ============================================================
+# Inventra AI — base Python dependencies (Step 0)
+# We will ADD more packages in later steps (xgboost, prophet,
+# sagemaker, etc.) — do not install those early.
+# ============================================================
+
+boto3
+python-dotenv
+pyspark
+snowflake-connector-python
+snowflake-sqlalchemy
+pandas
+pyarrow
+numpy
+
+# Step 6 — model training (use SageMaker 2.x classic estimators)
+xgboost
+scikit-learn
+prophet
+sagemaker>=2.200.0,<3.0.0

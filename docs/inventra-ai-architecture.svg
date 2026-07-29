@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="title desc">
+  <title id="title">Inventra AI Architecture</title>
+  <desc id="desc">End-to-end architecture from raw CSVs through ETL, models, agents, UI, and inventory feedback.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7F6"/>
+      <stop offset="100%" stop-color="#E7F0ED"/>
+    </linearGradient>
+    <linearGradient id="inkBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B2E28"/>
+      <stop offset="100%" stop-color="#1F6B5C"/>
+    </linearGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0B2E28" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#1A453C"/>
+    </marker>
+    <style>
+      .title { font-family: Syne, Arial, sans-serif; font-size: 46px; font-weight: 800; fill: #0B2E28; }
+      .subtitle { font-family: Figtree, Arial, sans-serif; font-size: 22px; fill: #1A453C; }
+      .lane { font-family: Figtree, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #1F6B5C; letter-spacing: 1.5px; }
+      .box { font-family: Figtree, Arial, sans-serif; font-size: 18px; font-weight: 600; fill: #0B2E28; }
+      .small { font-family: Figtree, Arial, sans-serif; font-size: 14px; fill: #1A453C; }
+      .tiny { font-family: Figtree, Arial, sans-serif; font-size: 13px; fill: #1A453C; }
+    </style>
+  </defs>
+
+  <rect width="2400" height="1500" fill="url(#bg)"/>
+  <rect x="0" y="0" width="2400" height="10" fill="url(#inkBar)"/>
+
+  <text x="80" y="78" class="title">Inventra AI Architecture</text>
+  <text x="80" y="118" class="subtitle">Demand forecasting ’ risk ’ reorder ’ inventory feedback</text>
+
+  <!-- Lane labels -->
+  <text x="80" y="180" class="lane">1 · DATA</text>
+  <text x="80" y="360" class="lane">2 · ETL &amp; FEATURES</text>
+  <text x="80" y="560" class="lane">3 · MODELS</text>
+  <text x="80" y="780" class="lane">4 · AGENTS</text>
+  <text x="80" y="1020" class="lane">5 · EXPERIENCE &amp; LOOP</text>
+
+  <!-- DATA row -->
+  <g filter="url(#soft)">
+    <rect x="80" y="200" width="280" height="90" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="220" y="240" text-anchor="middle" class="box">11 Raw CSVs</text>
+    <text x="220" y="268" text-anchor="middle" class="small">Sales · Inventory · Dims</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="440" y="200" width="300" height="90" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="590" y="240" text-anchor="middle" class="box">S3 Raw Bucket</text>
+    <text x="590" y="268" text-anchor="middle" class="small">Step 1 upload</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="820" y="200" width="300" height="90" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="970" y="240" text-anchor="middle" class="box">Snowflake RAW</text>
+    <text x="970" y="268" text-anchor="middle" class="small">INVENTRA_AI.RAW</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1200" y="200" width="340" height="90" rx="14" fill="#0B2E28"/>
+    <text x="1370" y="240" text-anchor="middle" class="box" fill="#F4F7F6">Terraform (optional)</text>
+    <text x="1370" y="268" text-anchor="middle" class="small" fill="#D7F5E8">S3 · IAM · SageMaker role</text>
+  </g>
+
+  <line x1="360" y1="245" x2="430" y2="245" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="740" y1="245" x2="810" y2="245" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- ETL row -->
+  <g filter="url(#soft)">
+    <rect x="80" y="390" width="320" height="100" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="240" y="435" text-anchor="middle" class="box">PySpark ETL</text>
+    <text x="240" y="463" text-anchor="middle" class="small">Clean · join facts · dims</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="480" y="390" width="320" height="100" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="640" y="435" text-anchor="middle" class="box">Feature Engineering</text>
+    <text x="640" y="463" text-anchor="middle" class="small">Lags · rolling · calendar</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="880" y="390" width="300" height="100" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1030" y="435" text-anchor="middle" class="box">Segmentation</text>
+    <text x="1030" y="463" text-anchor="middle" class="small">General / Volatile</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1260" y="390" width="320" height="100" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1420" y="435" text-anchor="middle" class="box">S3 Curated + Snowflake</text>
+    <text x="1420" y="463" text-anchor="middle" class="small">CURATED.FACT_DEMAND</text>
+  </g>
+
+  <line x1="240" y1="290" x2="240" y2="380" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="440" x2="470" y2="440" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="800" y1="440" x2="870" y2="440" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1180" y1="440" x2="1250" y2="440" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- MODELS row -->
+  <g filter="url(#soft)">
+    <rect x="80" y="590" width="240" height="110" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="200" y="640" text-anchor="middle" class="box">XGBoost</text>
+    <text x="200" y="668" text-anchor="middle" class="small">Local HPO / SageMaker</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="360" y="590" width="240" height="110" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="480" y="640" text-anchor="middle" class="box">Prophet</text>
+    <text x="480" y="668" text-anchor="middle" class="small">Per product-store</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="640" y="590" width="240" height="110" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="760" y="640" text-anchor="middle" class="box">DeepAR</text>
+    <text x="760" y="668" text-anchor="middle" class="small">SageMaker</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="960" y="590" width="300" height="110" rx="14" fill="#1F6B5C"/>
+    <text x="1110" y="640" text-anchor="middle" class="box" fill="#F4F7F6">Weighted Ensemble</text>
+    <text x="1110" y="668" text-anchor="middle" class="small" fill="#D7F5E8">Inverse-error weights</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1340" y="590" width="300" height="110" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1490" y="640" text-anchor="middle" class="box">Evaluation</text>
+    <text x="1490" y="668" text-anchor="middle" class="small">sMAPE · WAPE · MAE</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1720" y="590" width="280" height="110" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1860" y="640" text-anchor="middle" class="box">Reorder Logic</text>
+    <text x="1860" y="668" text-anchor="middle" class="small">ROP · ROQ · Step 9</text>
+  </g>
+
+  <line x1="1030" y1="490" x2="200" y2="580" stroke="#1A453C" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1030" y1="490" x2="480" y2="580" stroke="#1A453C" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1030" y1="490" x2="760" y2="580" stroke="#1A453C" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="320" y1="645" x2="350" y2="645" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="600" y1="645" x2="630" y2="645" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="880" y1="645" x2="950" y2="645" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1260" y1="645" x2="1330" y2="645" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1640" y1="645" x2="1710" y2="645" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- AGENTS row -->
+  <g filter="url(#soft)">
+    <rect x="80" y="810" width="360" height="120" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="260" y="860" text-anchor="middle" class="box">Agent 1 · Demand Forecast</text>
+    <text x="260" y="890" text-anchor="middle" class="small">Adjusted 7-day demand</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="520" y="810" width="400" height="120" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="720" y="855" text-anchor="middle" class="box">Agent 2 · Explanation &amp; Risk</text>
+    <text x="720" y="883" text-anchor="middle" class="small">Llama 3 via Ollama</text>
+    <text x="720" y="908" text-anchor="middle" class="tiny">Green / Yellow / Red</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1000" y="810" width="400" height="120" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1200" y="855" text-anchor="middle" class="box">Agent 3 · Reorder Decision</text>
+    <text x="1200" y="883" text-anchor="middle" class="small">DeepSeek-R1 via Ollama</text>
+    <text x="1200" y="908" text-anchor="middle" class="tiny">Qty + Urgency JSON</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1480" y="810" width="400" height="120" rx="14" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1680" y="855" text-anchor="middle" class="box">Agent 4 · Inventory Update</text>
+    <text x="1680" y="883" text-anchor="middle" class="small">Write feedback to S3 Raw</text>
+    <text x="1680" y="908" text-anchor="middle" class="tiny">Closes the training loop</text>
+  </g>
+
+  <!-- GPU note -->
+  <g filter="url(#soft)">
+    <rect x="1920" y="810" width="360" height="120" rx="14" fill="#0B2E28"/>
+    <text x="2100" y="855" text-anchor="middle" class="box" fill="#F4F7F6">GPU · Ollama</text>
+    <text x="2100" y="883" text-anchor="middle" class="small" fill="#D7F5E8">MobaXterm tunnel</text>
+    <text x="2100" y="908" text-anchor="middle" class="tiny" fill="#D7F5E8">localhost:11434</text>
+  </g>
+
+  <line x1="1860" y1="700" x2="260" y2="800" stroke="#1A453C" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="440" y1="870" x2="510" y2="870" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="920" y1="870" x2="990" y2="870" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1400" y1="870" x2="1470" y2="870" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1920" y1="870" x2="1880" y2="870" stroke="#2F8F7B" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <line x1="1920" y1="850" x2="920" y2="850" stroke="#2F8F7B" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- EXPERIENCE -->
+  <g filter="url(#soft)">
+    <rect x="80" y="1060" width="700" height="140" rx="16" fill="#FFFFFF" stroke="#1F6B5C" stroke-width="3"/>
+    <text x="430" y="1120" text-anchor="middle" class="box">React + Tailwind Planner UI</text>
+    <text x="430" y="1155" text-anchor="middle" class="small">Today · Outlook · Why  ·  reads agent JSON</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="880" y="1060" width="700" height="140" rx="16" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1230" y="1120" text-anchor="middle" class="box">Feedback Loop</text>
+    <text x="1230" y="1155" text-anchor="middle" class="small">Agent 4 ’ S3 Raw ’ next ETL / training cycle</text>
+  </g>
+  <g filter="url(#soft)">
+    <rect x="1680" y="1060" width="600" height="140" rx="16" fill="#FFFFFF" stroke="#C9D8D3" stroke-width="2"/>
+    <text x="1980" y="1120" text-anchor="middle" class="box">Secrets &amp; Config</text>
+    <text x="1980" y="1155" text-anchor="middle" class="small">.env · AWS · Snowflake · Ollama</text>
+  </g>
+
+  <line x1="260" y1="930" x2="300" y2="1050" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1680" y1="930" x2="1230" y2="1050" stroke="#1A453C" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Feedback curve back to S3 raw -->
+  <path d="M1680 930 C 1750 980, 700 980, 590 300" fill="none" stroke="#1F6B5C" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <text x="980" y="980" class="tiny" fill="#1F6B5C">inventory feedback ’ raw bucket</text>
+
+  <text x="80" y="1280" class="small">Inventra AI · Enterprise Demand Intelligence &amp; Autonomous Replenishment</text>
+  <text x="80" y="1310" class="tiny">Keys: product_id · store_id · date   ·   Holidays counted as festivals   ·   Local demo + AWS/Snowflake/Ollama cloud path</text>
+  <text x="80" y="1345" class="tiny">Vector source: docs/inventra-ai-architecture.svg  ·  Raster: docs/inventra-ai-architecture.png</text>
+</svg>

@@ -1,0 +1,82 @@
+SKU123 are forecast to rise 40% next week, mainly due to the upcoming festival discount and a historical pattern of higher weekend
+
+
+===== match `Agent 2` @ 14546 =====
+t in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM Serving Setup section below) — don't write a separate HTTP request here, reuse that helper.
+Input: the forecast history for a SKU (recent vs. prior period) plus relevant context (promotions, holidays, festivals).
+Task 1 — Plain-English explanation: prompt the model to explain, in simple business language, why the forecast spiked or dropped (e.g. "Sales for SKU123 are forecast to rise 40% next week, mainly due to the upcoming festival discount and a historical pattern of higher weekend demand.").
+Task 2 — Risk clas
+
+
+===== match `Agent 2` @ 15999 =====
+sion.py:
+
+Connects to a DeepSeek-R1 model on the same GPU server setup.
+Input: forecast, risk (from Agent 2), current_stock, safety_stock, lead_time_days, festival_calendar context.
+Output: reorder quantity and urgency (e.g. Low / Medium / High / Urgent), returned as clean structured JSON (ask the model to respond in JSON and parse it with a simple json.loads, with a try/except fallback if parsing fails).
+Keep the reasoning transparent: also store the model's explanation text alongside the structured decision so a human can review it.
+STEP 13 — Agent 4: Inventory Update & Feedback Agent
+
+Build src/agents/agent4_inventory_update.py:
+
+Receives reorder_quantity, purchase_order_date, and lead_time_days from Agent 3.
+Calculates inventory_arrival_date = purchase_order_date + lead_time_days.
+On/after the arrival date, updates inventory: new_inventory = actual_stock_on_arrival_date + reorder_qua
+
+
+===== match `Agent 2` @ 17234 =====
+ining data.
+GPU / LLM Serving Setup (CDAC PARAM Shavak GPU server)
+
+We are hosting Llama 3 (used by Agent 2) and DeepSeek-R1 (used by Agent 3) on a CDAC PARAM Shavak GPU server, hostname EntParamShavak (Ubuntu 24.04 LTS), with 20GB VRAM (expandable to 25GB), running Ollama as the local model server (default port 11434).
+
+This is how the tunnel is actually set up (confirmed directly from my MobaXterm screenshots — build to match this exactly, don't invent a different setup or a different tool):
+
+I open a normal SSH session to student22@192.168.6.50 using MobaXterm. My terminal session confirms the server as EntParamShavak, Ubuntu 24.04 LTS, and logs in as student22.
+Port forwarding is a saved profile created with MobaXterm's built-in graphical SSH Tunnel tool (Tools → Tunneling → "New SSH tunnel" → "Local port forwarding"), configured with exactly these values:
+Forwarded local port: 11434
+
+
+===== match `Agent 2` @ 21859 =====
+ and never hardcode any API key.
+Since Ollama serves multiple models through the same port (11434), Agent 2 (Llama 3) and Agent 3 (DeepSeek-R1) both just call call_llm() with a different model_name — we only need the one tunnel already configured in MobaXterm, not a second port per model.
+Given 20–25GB VRAM, note in a comment that Llama 3 8B and a quantized DeepSeek-R1 (7B/8B, 4-bit/8-bit) should each fit comfortably on their own; if we ever need both loaded into VRAM at the same time, flag that we should check headroom with nvidia-smi on the server first rather than assume it fits, and ask me to confirm before adding any concurrent-loading logic.
+Cloud Infrastructure — Terraform
+
+Build infra/terraform/ with simple, clearly-commented .tf files (not one giant file — split by concern):
+
+s3.tf: raw bucket and curated bucket, with versioning enabled.
+iam.tf: an IAM role/policy for SageMaker 
+
+
+===== match `Agent 3` @ 15816 =====
+n clearly labeled string variable at the top of the file so I can tune the wording later.
+STEP 12 — Agent 3: Reorder Decision Agent (DeepSeek-R1)
+
+Build src/agents/agent3_reorder_decision.py:
+
+Connects to a DeepSeek-R1 model on the same GPU server setup.
+Input: forecast, risk (from Agent 2), current_stock, safety_stock, lead_time_days, festival_calendar context.
+Output: reorder quantity and urgency (e.g. Low / Medium / High / Urgent), returned as clean structured JSON (ask the model to respond in JSON and parse it with a simple json.loads, with a try/except fallback if parsing fails).
+Keep the reasoning transparent: also store the model's explanation text alongside the structured decision so a human can review it.
+STEP 13 — Agent 4: Inventory Update & Feedback Agent
+
+Build src/agents/agent4_inventory_update.py:
+
+Receives reorder_quantity, purchase_order_date, and lead_time_days from Agen
+
+
+===== match `Agent 3` @ 16612 =====
+gent4_inventory_update.py:
+
+Receives reorder_quantity, purchase_order_date, and lead_time_days from Agent 3.
+Calculates inventory_arrival_date = purchase_order_date + lead_time_days.
+On/after the arrival date, updates inventory: new_inventory = actual_stock_on_arrival_date + reorder_quantity.
+Appends the updated inventory record (SKU, store, date, new inventory level, PO reference) as a new row and writes it to the S3 Raw Bucket (same location Step 1 reads from), so the pipeline naturally feeds back into future retraining cycles.
+Explain in a comment why this closes the loop: today's decisions become tomorrow's training data.
+GP

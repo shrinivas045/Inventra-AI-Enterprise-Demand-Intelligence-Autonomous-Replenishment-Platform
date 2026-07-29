@@ -1,0 +1,24 @@
+Cloud Infrastructure — Terraform
+
+Build infra/terraform/ with simple, clearly-commented .tf files (not one giant file — split by concern):
+
+s3.tf: raw bucket and curated bucket, with versioning enabled.
+iam.tf: an IAM role/policy for SageMaker and S3 access (least-privilege, demo-friendly).
+sagemaker.tf: SageMaker execution role and any notebook/training resources we need.
+variables.tf: all configurable values (bucket names, region, etc.) as variables, no hardcoded values in the resource files.
+terraform.tfvars.example: demo/placeholder values only, never real credentials.
+outputs.tf: outputs like bucket ARNs and role ARNs that other scripts will need.
+
+Explain in a short infra/terraform/README.md (beginner language) how to run terraform init, terraform plan, and terraform apply, and remind me to never commit terraform.tfvars (only the .example version) or .terraform/ state files with real values.
+
+HOW WE'LL WORK TOGETHER
+Build one step at a time, in the order above (Step 0 → Step 13, plus Terraform and GPU setup when we reach the steps that need them).
+After each step, tell me: (a) what file(s) you created/changed, (b) the exact command to run to test it, and (c) what output I should expect to see.
+Don't move to the next step until I confirm the current one works.
+If my raw data's actual column/table names differ from your assumptions, stop and ask me rather than guessing.
+Keep every file beginner-readable — if you're about to write something clever/compact, simplify it and add a comment instead.
+
+Start now with Step 0 (project setup) and then Step 1 (upload raw data to S3). Ask me any clarifying questions about my actual dataset files before writing the ingestion code.
+
+take reference from the data/raw i have provided the dataset in this file structure
+</user_query>

@@ -1,0 +1,24 @@
+# ============================================================
+# Inventra AI — EXAMPLE terraform variables (SAFE to commit)
+# ============================================================
+# Copy this file to terraform.tfvars and edit the values:
+#   copy terraform.tfvars.example terraform.tfvars
+#
+# NEVER commit terraform.tfvars (it may contain real names you care about).
+# Bucket names must be globally unique — change the suffix to your own.
+# ============================================================
+
+aws_region   = "ap-south-1"
+project_name = "inventra-ai"
+environment  = "demo"
+
+# CHANGE THESE — bucket names must be unique in all of AWS
+raw_bucket_name     = "inventra-ai-raw-demo-CHANGE-ME"
+curated_bucket_name = "inventra-ai-curated-demo-CHANGE-ME"
+
+sagemaker_role_name = "InventraSageMakerRole"
+
+# Keep false unless you really want a paid notebook instance
+create_sagemaker_notebook        = false
+sagemaker_notebook_name          = "inventra-ai-notebook"
+sagemaker_notebook_instance_type = "ml.t3.medium"

@@ -1,0 +1,108 @@
+
+===== match `Step 10` @ 2814 =====
+          # Step 7-9 - SageMaker training, ensemble, evaluation
+│   ├── inventory_logic/          # Step 10 - reorder point / reorder qty logic
+│   ├── agents/                   # Steps 11-14 - the 4 agents
+│   └── utils/                    # shared helpers (config loader, logger, s3 client, etc.)
+├── infra/
+│   └── terraform/                # Step: cloud infra as code
+├── notebooks/                    # optional exploration notebooks
+├── tests/                        # simple beginner-friendly test scripts
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+
+Set up the virtual environment and base dependencies:
+
+bash
+python -m venv venv
+# Windows: venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
+pip install -r requirements.txt
+
+Start requirements.txt with: boto3, python-dotenv, pyspark, snowflake-connector-python, snowflake-sqlalchemy, pandas, pyarrow, numpy. W
+
+
+===== match `Step 10` @ 14018 =====
+ictionary/row per SKU-store with all of the above values so downstream agents can use it directly.
+
+STEP 10 — Agent 1: Demand Forecasting Agent
+
+Build src/agents/agent1_demand_forecast.py:
+
+A simple Python class or function (beginner-level — a small class with an __init__ and a run() method is fine, avoid complex agent frameworks unless I ask for LangChain/CrewAI specifically).
+Loads the persisted ensemble weights (Step 6e) and current inventory, produces the adjusted demand forecast for each SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see G
+
+
+===== match `STEP 10` @ 2814 =====
+          # Step 7-9 - SageMaker training, ensemble, evaluation
+│   ├── inventory_logic/          # Step 10 - reorder point / reorder qty logic
+│   ├── agents/                   # Steps 11-14 - the 4 agents
+│   └── utils/                    # shared helpers (config loader, logger, s3 client, etc.)
+├── infra/
+│   └── terraform/                # Step: cloud infra as code
+├── notebooks/                    # optional exploration notebooks
+├── tests/                        # simple beginner-friendly test scripts
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+
+Set up the virtual environment and base dependencies:
+
+bash
+python -m venv venv
+# Windows: venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
+pip install -r requirements.txt
+
+Start requirements.txt with: boto3, python-dotenv, pyspark, snowflake-connector-python, snowflake-sqlalchemy, pandas, pyarrow, numpy. W
+
+
+===== match `STEP 10` @ 14018 =====
+ictionary/row per SKU-store with all of the above values so downstream agents can use it directly.
+
+STEP 10 — Agent 1: Demand Forecasting Agent
+
+Build src/agents/agent1_demand_forecast.py:
+
+A simple Python class or function (beginner-level — a small class with an __init__ and a run() method is fine, avoid complex agent frameworks unless I ask for LangChain/CrewAI specifically).
+Loads the persisted ensemble weights (Step 6e) and current inventory, produces the adjusted demand forecast for each SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see G
+
+
+===== match `Agent 1` @ 14028 =====
+row per SKU-store with all of the above values so downstream agents can use it directly.
+
+STEP 10 — Agent 1: Demand Forecasting Agent
+
+Build src/agents/agent1_demand_forecast.py:
+
+A simple Python class or function (beginner-level — a small class with an __init__ and a run() method is fine, avoid complex agent frameworks unless I ask for LangChain/CrewAI specifically).
+Loads the persisted ensemble weights (Step 6e) and current inventory, produces the adjusted demand forecast for each SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM S
+
+
+===== match `Agent 2` @ 14516 =====
+SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM Serving Setup section below) — don't write a separate HTTP request here, reuse that helper.
+Input: the forecast history for a SKU (recent vs. prior period) plus relevant context (promotions, holidays, festivals).
+Task 1 — Plain-English explanation: prompt the model to explain, in simple business language, why the forecast spiked or dropped (e.g. "Sales for 

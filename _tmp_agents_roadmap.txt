@@ -1,0 +1,32 @@
+STEP 10 — Agent 1: Demand Forecasting Agent
+
+Build src/agents/agent1_demand_forecast.py:
+
+A simple Python class or function (beginner-level — a small class with an __init__ and a run() method is fine, avoid complex agent frameworks unless I ask for LangChain/CrewAI specifically).
+Loads the persisted ensemble weights (Step 6e) and current inventory, produces the adjusted demand forecast for each SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM Serving Setup section below) — don't write a separate HTTP request here, reuse that helper.
+Input: the forecast history for a SKU (recent vs. prior period) plus relevant context (promotions, holidays, festivals).
+Task 1 — Plain-English explanation: prompt the model to explain, in simple business language, why the forecast spiked or dropped (e.g. "Sales for SKU123 are forecast to rise 40% next week, mainly due to the upcoming festival discount and a historical pattern of higher weekend demand.").
+Task 2 — Risk classification: prompt the model (or use simple rule-based logic combined with the LLM explanation) to classify the SKU into Green / Yellow / Red risk, and explain in a comment what each color means (e.g. Green = forecast stable and inventory healthy, Yellow = moderate uncertainty or borderline stock, Red = high stockout/overstock risk).
+Keep the prompt template in its own clearly labeled string variable at the top of the file so I can tune the wording later.
+STEP 12 — Agent 3: Reorder Decision Agent (DeepSeek-R1)
+
+Build src/agents/agent3_reorder_decision.py:
+
+Connects to a DeepSeek-R1 model on the same GPU server setup.
+Input: forecast, risk (from Agent 2), current_stock, safety_stock, lead_time_days, festival_calendar context.
+Output: reorder quantity and urgency (e.g. Low / Medium / High / Urgent), returned as clean structured JSON (ask the model to respond in JSON and parse it with a simple json.loads, with a try/except fallback if parsing fails).
+Keep the reasoning transparent: also store the model's explanation text alongside the structured decision so a human can review it.
+STEP 13 — Agent 4: Inventory Update & Feedback Agent
+
+Build src/agents/agent4_inventory_update.py:
+
+Receives reorder_quantity, purchase_order_date, and lead_time_days from Agent 3.
+Calculates inventory_arrival_date = purchase_order_date + lead_time_days.
+On/after the arrival date, updates inventory: new_inventory = actual_stock_on_arrival_date + reorder_quantity.
+Appends the updated inventory record (SKU, store, date, new inventory level, PO reference) as a new row and writes it to the S3 Raw Bucket (same location Step 1 reads from), so the pipeline naturally feeds back into future retraining cycles.
+Explain in a comment why this closes the loop: today's decisions become tomorrow's training data.

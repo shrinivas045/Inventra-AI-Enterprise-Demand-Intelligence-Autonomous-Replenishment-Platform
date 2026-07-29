@@ -1,0 +1,20 @@
+ reach the GPU server on port 11434 — open MobaXterm and click 'Start all tunnels', then try again." — do not attempt to fix it in code.
+Add one small, off-by-default fallback hook: if LLM_FALLBACK_ENABLED=true in .env and the local call fails, print that we'd fall back to a cloud API, but leave the actual call as # TODO: ask me which provider (Groq/OpenAI/Anthropic) before wiring this in — we haven't chosen a fallback provider yet, so don't guess one, and never hardcode any API key.
+Since Ollama serves multiple models through the same p
+
+
+===== match `Ollama` @ 21101 =====
+ are a helpful inventory assistant."): if is_ollama_reachable() is True, sends a plain HTTP POST to OLLAMA_BASE_URL/api/generate with {"model": model_name, "prompt": prompt, "system": system_prompt, "stream": False}, wrapped in a simple try/except. If it's False, print a clear beginner message: "Can't reach the GPU server on port 11434 — open MobaXterm and click 'Start all tunnels', then try again." — do not attempt to fix it in code.
+Add one small, off-by-default fallback hook: if LLM_FALLBACK_ENABLED=true in .env and the local call fails, print that we'd fall back to a cloud API, but leave the actual call as # TODO: ask me which provider (Groq/OpenAI/Anthropic) before wiring this in — we haven't chosen a fallback provider yet, so don't guess one, and never hardcode any API key.
+Since Ollama serves multiple models through the same port (11434), Agent 2 (Llama 3) and Agent 3 (DeepSeek-R1
+
+
+===== match `Ollama` @ 21798 =====
+e haven't chosen a fallback provider yet, so don't guess one, and never hardcode any API key.
+Since Ollama serves multiple models through the same port (11434), Agent 2 (Llama 3) and Agent 3 (DeepSeek-R1) both just call call_llm() with a different model_name — we only need the one tunnel already configured in MobaXterm, not a second port per model.
+Given 20–25GB VRAM, note in a comment that Llama 3 8B and a quantized DeepSeek-R1 (7B/8B, 4-bit/8-bit) should each fit comfortably on their own; if we ever need both loaded into VRAM at the same time, flag that we should check headroom with nvidia-smi on the server first rather than assume it fits, and ask me to confirm before adding any concurrent-loading logic.
+Cloud Infrastructure — Terraform
+
+Build infra/terraform/ with simple, clearly-commented .tf files (not one giant file — split by concern):
+
+s3.tf: raw bucket and curated bucket, with 

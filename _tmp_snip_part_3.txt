@@ -1,0 +1,61 @@
+atus looks in MobaXterm — we're just confirming the door is open, not opening it ourselves.
+call_llm(prompt, model_name, system_prompt="You are a helpful inventory assistant."): if is_ollama_reachable() is True, sends a plain HTTP POST to OLLAMA_BASE_URL/api/generate with {"model": model_name, "prompt": prompt, "system": system_prompt, "stream": False}, wrapped in a simple try/except. If it's False, print a clea
+
+
+===== match `Ollama` @ 14722 =====
+ld src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM Serving Setup section below) — don't write a separate HTTP request here, reuse that helper.
+Input: the forecast history for a SKU (recent vs. prior period) plus relevant context (promotions, holidays, festivals).
+Task 1 — Plain-English explanation: prompt the model to explain, in simple business language, why the forecast spiked or dropped (e.g. "Sales for SKU123 are forecast to rise 40% next week, mainly due to the upcoming festival discount and a historical pattern of higher weekend demand.").
+Task 2 — Risk classification: prompt the model (or use simple rule-based logic combined with the LLM explanation) to classify the SKU into Green / Yellow / Red risk, and explain in a comment wha
+
+
+===== match `Ollama` @ 17401 =====
+PU server, hostname EntParamShavak (Ubuntu 24.04 LTS), with 20GB VRAM (expandable to 25GB), running Ollama as the local model server (default port 11434).
+
+This is how the tunnel is actually set up (confirmed directly from my MobaXterm screenshots — build to match this exactly, don't invent a different setup or a different tool):
+
+I open a normal SSH session to student22@192.168.6.50 using MobaXterm. My terminal session confirms the server as EntParamShavak, Ubuntu 24.04 LTS, and logs in as student22.
+Port forwarding is a saved profile created with MobaXterm's built-in graphical SSH Tunnel tool (Tools → Tunneling → "New SSH tunnel" → "Local port forwarding"), configured with exactly these values:
+Forwarded local port: 11434
+SSH server: 192.168.6.50, port 22, login student22
+Remote destination: 127.0.0.1:11434 (this is where Ollama listens, on the GPU box itself)
+I start and stop this tun
+
+
+===== match `Ollama` @ 18137 =====
+H server: 192.168.6.50, port 22, login student22
+Remote destination: 127.0.0.1:11434 (this is where Ollama listens, on the GPU box itself)
+I start and stop this tunnel manually from the separate "MobaSSHTunnel" window, using its "Start all tunnels" / "Stop all tunnels" buttons. This window and its saved tunnel profile run completely independently of our app — our code never touches it.
+
+Hard rule — no SSH scripting of any kind. Do NOT write any Python, bash, or PowerShell code anywhere in this project that opens, spawns, manages, or auto-reconnects an SSH tunnel (no subprocess calls to ssh -N -L ..., no paramiko/fabric tunnel helpers, no "ensure tunnel" watchdog functions). I'm giving you two reference files from an older project of mine (gpu_integration_blueprint.md and gpu_setup_guide.md) purely as background reading on how a similar GPU-serving setup was structured before — they conta
+
+
+===== match `Ollama` @ 20222 =====
+is project.
+
+Do the following in code:
+
+.env.example — add these (demo placeholder values only):
+   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   LLAMA3_MODEL_NAME=llama3
+   DEEPSEEK_MODEL_NAME=deepseek-r1
+   # Optional cloud fallback - OFF by default, we haven't picked a provider yet
+   LLM_FALLBACK_ENABLED=false
+   LLM_FALLBACK_API_KEY=demo_key
+src/utils/llm_client.py — two small, plain functions, written from scratch for Inventra AI (using the reference files only as loose inspiration for the pattern, per the rule above):
+is_ollama_reachable(host, port, timeout=1.5): uses Python's built-in socket module to do a quick ~1.5 second connection check to the forwarded port before trying to call the model. This mirrors how the tunnel's status looks in MobaXterm — we're just confirming the door is open, not opening it ourselves.
+call_llm(prompt, model_name, system_prompt="You are a helpful invent
+
+
+===== match `Ollama` @ 20652 =====
+ra AI (using the reference files only as loose inspiration for the pattern, per the rule above):
+is_ollama_reachable(host, port, timeout=1.5): uses Python's built-in socket module to do a quick ~1.5 second connection check to the forwarded port before trying to call the model. This mirrors how the tunnel's status looks in MobaXterm — we're just confirming the door is open, not opening it ourselves.
+call_llm(prompt, model_name, system_prompt="You are a helpful inventory assistant."): if is_ollama_reachable() is True, sends a plain HTTP POST to OLLAMA_BASE_URL/api/generate with {"model": model_name, "prompt": prompt, "system": system_prompt, "stream": False}, wrapped in a simple try/except. If it's False, print a clear beginner message: "Can't reach the GPU server on port 11434 — open MobaXterm and click 'Start all tunnels', then try again." — do not attempt to fix it in code.
+Add one smal
+
+
+===== match `Ollama` @ 21046 =====
+selves.
+call_llm(prompt, model_name, system_prompt="You are a helpful inventory assistant."): if is_ollama_reachable() is True, sends a plain HTTP POST to OLLAMA_BASE_URL/api/generate with {"model": model_name, "prompt": prompt, "system": system_prompt, "stream": False}, wrapped in a simple try/except. If it's False, print a clear beginner message: "Can't

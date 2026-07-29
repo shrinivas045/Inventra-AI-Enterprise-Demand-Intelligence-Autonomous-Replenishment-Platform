@@ -1,0 +1,8 @@
+{
+  "agent": "agent4_inventory_update",
+  "simulate_arrival": true,
+  "n_applied": 1,
+  "n_pending": 0,
+  "n_skipped": 9,
+  "note": "Closes the loop: agent decisions are written back as raw inventory facts for the next training cycle."
+}

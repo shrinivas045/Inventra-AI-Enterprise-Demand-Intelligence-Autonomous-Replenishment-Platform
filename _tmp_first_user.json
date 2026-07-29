@@ -1,0 +1,268 @@
+<timestamp>Monday, Jul 27, 2026, 10:16 PM (UTC+5:30)</timestamp>
+<user_query>
+ROLE
+
+You are my coding partner inside Cursor. We are building a project called:
+
+Inventra AI: Enterprise Demand Intelligence & Autonomous Replenishment Platform
+
+I am a beginner. Treat me like one for the entire project, in every file you touch, from step 1 to step 14. This rule never expires and applies even to later steps that feel "advanced" (SageMaker, LLM agents, Terraform).
+
+Global coding rules (apply to every single file you write)
+Beginner-level code only. Simple, procedural, easy-to-read Python. Prefer plain for loops and if/else over clever one-liners, nested comprehensions, decorators, metaclasses, or advanced OOP patterns. Small functions with one clear job. No premature abstraction.
+Comment generously. Every function gets a short docstring explaining what it does, its inputs, and its output. Non-obvious lines get a # comment in plain English.
+Explicit over implicit. Print/log what the script is doing at each major step (print("Step 2: cleaning sales table...")) so a beginner can follow along when it runs.
+Fail loudly and simply. Use basic try/except blocks with a clear printed error message — no silent failures, no bare except:.
+No hardcoded secrets, ever. Every credential (AWS, Snowflake, SageMaker, Llama 3, DeepSeek-R1) comes from environment variables loaded via python-dotenv from a .env file. Provide a .env.example with dummy/demo values (e.g. AWS_ACCESS_KEY_ID=demo_access_key). Never put real-looking secrets in code.
+Always use a virtual environment. Every setup instruction you give me must start by creating and activating a venv, and every dependency install must happen inside it. Maintain one requirements.txt at the project root, and add to it as we go instead of scattering installs across steps.
+Small, working pieces. Build and let me run one step at a time. After each step, tell me exactly what command to run to test it before moving to the next step. Don't jump ahead to later steps.
+Ask me before assuming. If something about my data (column names, table names, file formats) is unclear, ask me instead of guessing silently.
+0. PROJECT SETUP (do this first)
+
+Create this folder structure:
+
+inventra-ai/
+├── venv/                        (created locally, gitignored)
+├── data/
+│   ├── raw/                     (sample/demo CSVs for local testing)
+│   └── curated/
+├── src/
+│   ├── ingestion/                # Step 1 - upload raw data to S3
+│   ├── etl/                      # Step 2 - Snowflake + PySpark cleaning & joins
+│   ├── features/                 # Step 3 - feature engineering
+│   ├── segmentation/             # Step 6 - volatility segmentation
+│   ├── training/                 # Step 7-9 - SageMaker training, ensemble, evaluation
+│   ├── inventory_logic/          # Step 10 - reorder point / reorder qty logic
+│   ├── agents/                   # Steps 11-14 - the 4 agents
+│   └── utils/                    # shared helpers (config loader, logger, s3 client, etc.)
+├── infra/
+│   └── terraform/                # Step: cloud infra as code
+├── notebooks/                    # optional exploration notebooks
+├── tests/                        # simple beginner-friendly test scripts
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+
+Set up the virtual environment and base dependencies:
+
+bash
+python -m venv venv
+# Windows: venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
+pip install -r requirements.txt
+
+Start requirements.txt with: boto3, python-dotenv, pyspark, snowflake-connector-python, snowflake-sqlalchemy, pandas, pyarrow, numpy. We will append more (xgboost, prophet, sagemaker, etc.) as we reach the steps that need them.
+
+Write a beginner-friendly README.md that explains the project in plain English, the folder structure above, and how to run each step in order.
+
+Create .gitignore with venv/, .env, __pycache__/, .ipynb_checkpoints/, data/raw/*, *.pyc.
+
+Create src/utils/config.py: a small helper that loads environment variables with python-dotenv and returns them, with clear comments explaining each variable (AWS keys, S3 bucket names, Snowflake account/user/password/warehouse/database/schema, SageMaker role ARN, LLM server host/port).
+
+STEP 1 — Ingest raw datasets into S3
+
+Build src/ingestion/upload_to_s3.py:
+
+Reads every dataset file from data/raw/ (our raw tables — see Data Assumption below).
+Uploads each one to an S3 bucket (bucket name from .env, e.g. S3_RAW_BUCKET) under a clear prefix, e.g. s3://<bucket>/raw/<table_name>/<filename>.
+Uses boto3, with demo credentials read from .env (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION).
+Prints a simple success/failure message per file.
+
+Data Assumption (confirm with me before writing code): we have 3 fact tables — sales, inventory, purchase_orders — and 7 dimension/lookup tables — likely product_master, store_master, supplier_master, calendar_holiday, promotions, pricing, and one more (ask me what it is if not obvious from my sample files). Look at the actual files in data/raw/ first and confirm the real table names and key columns (sku_id, store_id, date) with me before hardcoding anything.
+
+STEP 2 — Fetch from S3 into Snowflake with PySpark, clean, and join
+
+Build this inside src/etl/, split into small beginner-readable scripts rather than one giant file:
+
+2a. spark_session.py
+
+A small helper that creates and returns a PySpark session configured with the Snowflake Spark connector, using credentials from .env.
+
+2b. load_raw_from_s3.py
+
+For each of the 10 raw tables in S3, read the file into a Spark DataFrame and write it into a Snowflake RAW schema table (one-to-one, no transformation yet). Comment each step simply.
+
+2c. clean_tables.py
+
+For each table, using PySpark:
+
+Drop duplicate rows.
+Handle nulls with a simple, explained strategy (e.g. drop row if key column is null; fill numeric column with 0 or median — pick the simplest sensible option and explain your choice in a comment).
+Remove unimportant columns: drop any column that is clearly not useful for demand prediction (free-text notes, internal system IDs, audit timestamps unrelated to business logic, etc.). List which columns you're dropping and why, in a comment block at the top of the function for that table, so I can review and adjust.
+Standardize column names (lowercase, underscores) and data types (dates as date, quantities as numeric).
+2d. join_fact_tables.py
+
+Join the three fact tables — sales, inventory, purchase_orders — together on the shared keys (sku_id, store_id, date), using the correct join type (explain why you picked left/inner join for each). This produces one main fact table.
+
+2e. join_dimension_tables.py
+
+For each of the 7 dimension tables, join only the columns that are (a) not already present in the main fact table and (b) actually useful for predicting demand onto the main fact table (e.g. bring in safety_stock, lead_time_days from product master; is_holiday, is_festival from calendar; discount_pct from pricing — but skip columns like supplier_contact_email that don't help prediction). Add a comment above each join explaining which columns you kept and why.
+
+2f. Write the result
+
+Write the fully joined, cleaned table back into a Snowflake CURATED schema table called something like fact_demand_curated.
+
+STEP 3 — Feature Engineering
+
+Build src/features/build_features.py (PySpark or pandas — pick whichever is simpler to read; explain your choice). Operate on fact_demand_curated, partitioned by sku_id + store_id, ordered by date. Add these columns, one clearly-commented function per group:
+
+Lag features: sales_lag_1, sales_lag_7, sales_lag_28 — sales quantity shifted by 1/7/28 days per SKU-store.
+Rolling statistics: rolling mean and rolling standard deviation of sales (use sensible windows, e.g. 7 and 28 days) — sales_rolling_mean_7, sales_rolling_std_7, etc.
+Calendar features: day_of_week, is_weekend.
+Pricing features: discount_ratio (e.g. (list_price - selling_price) / list_price), price_competitiveness (e.g. our price vs. a benchmark/competitor price column if we have one — ask me if we don't).
+Event flags: is_holiday, is_promotion, is_festival (from the calendar/promotion dimension columns we already joined in).
+
+Explain any NaNs created by lag/rolling features (first N rows per SKU) and how you're handling them (usually fine to leave as null and let the model handle it — explain why).
+
+STEP 4 — Upload curated feature data to S3 (Parquet)
+
+Build src/etl/upload_curated_to_s3.py: write the final feature table out as Parquet files (partitioned by something sensible like date or sku_id) to s3://<bucket>/curated/fact_demand_features/. Use S3_CURATED_BUCKET from .env.
+
+STEP 5 — Volatility Segmentation
+
+Build src/segmentation/volatility_segmentation.py:
+
+For each SKU (optionally per SKU-store), compute the coefficient of variation (CV) of daily sales: CV = std(sales) / mean(sales) over a trailing window (e.g. last 12 weeks — confirm window with me).
+Also compute zero_ratio_12w = fraction of the last 12 weeks with zero sales (we'll reuse this in Step 6 as an XGBoost feature too).
+Assign each SKU to a segment using simple, clearly-commented threshold rules:
+Stable — low CV, steady/predictable demand.
+General — normal day-to-day retail demand, moderate CV.
+Volatile — high CV, erratic demand.
+Zero-heavy — high zero_ratio_12w, intermittent/weekly demand pattern. Pick starting thresholds (e.g. CV < 0.5 = stable, 0.5–1.0 = general, > 1.0 = volatile; zero_ratio_12w > 0.4 → zero-heavy overrides) and put them in a small config dict at the top of the file so I can tune them later without digging through logic.
+Save the result as a sku_segment table (Snowflake + S3 parquet) so downstream training can filter/branch by segment.
+STEP 6 — Model Training on SageMaker (parallel, multi-model)
+
+Build src/training/ with one clearly separate script per model so a beginner can follow each independently:
+
+6a. train_xgboost.py
+Train an XGBoost regressor using the Tweedie loss objective (objective="reg:tweedie"), appropriate for sparse/zero-heavy retail demand.
+Include zero_ratio_12w (from Step 5) as an explicit input feature.
+Train as a SageMaker training job (use the SageMaker Python SDK, sagemaker.xgboost.XGBoost estimator). Keep the SageMaker plumbing in simple, commented steps: define estimator → point at S3 training data → .fit().
+6b. train_prophet.py
+Train a Facebook Prophet model per SKU (or per segment — ask me which granularity to start with, recommend per-SKU for stable/general segments).
+Explain in comments why Prophet is being run as a SageMaker Processing/Training job using a custom script, since Prophet isn't a built-in SageMaker algorithm.
+6c. train_deepar.py
+Train Amazon SageMaker's built-in DeepAR algorithm on the same curated feature set, formatted the way DeepAR expects (JSON Lines with start, target, and dynamic features).
+6d. run_all_models_parallel.py
+Kick off the three training jobs in parallel (e.g. using Python's concurrent.futures.ThreadPoolExecutor, or three separate parallel SageMaker jobs launched back-to-back with wait=False). Keep this simple — a beginner-readable loop that launches jobs and then polls/waits for all three to finish, printing status as it goes.
+6e. dynamic_weighted_ensemble.py
+After all three models produce forecasts on the same validation window, evaluate each model using MAPE, RMSE, MAE, WAPE, and sMAPE (write one small, clearly-commented function per metric in src/training/metrics.py).
+Convert each model's error into a weight — simplest beginner-friendly approach: weight_i = (1 / error_i) / sum(1 / error_j for all j), so lower error → higher weight. Explain this formula in a comment.
+Compute the final ensemble forecast as the weighted average of the three models' forecasts using these weights.
+Persist the weights (e.g. as a small JSON file uploaded to S3, like s3://<bucket>/model_weights/latest_weights.json) so the production inference step can load them without retraining.
+Note in a comment that weights should be refreshed after every retraining cycle (e.g. this script is meant to be re-run on a schedule).
+STEP 7 — Reduce Overfitting via Hyperparameter Tuning
+
+Build src/training/hyperparameter_tuning.py:
+
+For XGBoost: use sagemaker.tuner.HyperparameterTuner to search over max_depth, eta, subsample, colsample_bytree, min_child_weight, and lambda/alpha (regularization) to minimize validation error.
+For DeepAR: tune epochs, context_length, num_cells, dropout_rate.
+For Prophet: tune changepoint_prior_scale and seasonality_prior_scale via a simple grid search (Prophet doesn't need SageMaker HPO — a plain nested loop is fine, keep it beginner-simple).
+Explain in comments, plainly, what overfitting means and how each of these parameters helps reduce it (e.g. "lower max_depth = simpler trees = less overfitting").
+STEP 8 — Evaluation
+
+Build src/training/evaluate.py: run the final ensemble forecast against a held-out test period and report sMAPE, WAPE, and MAE (reusing the metric functions from Step 6e) as the required minimum reporting metrics, printed in a simple readable table (plain print formatting or a saved CSV — no fancy dashboard needed here).
+
+STEP 9 — Inventory Business Logic
+
+Build src/inventory_logic/reorder_calculator.py as a single, clearly-commented, step-by-step function per SKU-store:
+
+Get the model's 7-day sales forecast (from the ensemble in Step 6e).
+Get current inventory from the inventory fact table.
+Get product info (safety stock, lead time in days) from the product dimension table.
+Calculate lead time demand = average daily forecasted demand × lead time (days).
+Calculate reorder point = lead time demand + safety stock.
+Compare against current inventory: if current_inventory <= reorder_point, flag for reorder.
+Calculate reorder quantity = forecast_7day_total + safety_stock - current_inventory (never below 0 — clamp with max(0, ...), explain why).
+
+Return a simple dictionary/row per SKU-store with all of the above values so downstream agents can use it directly.
+
+STEP 10 — Agent 1: Demand Forecasting Agent
+
+Build src/agents/agent1_demand_forecast.py:
+
+A simple Python class or function (beginner-level — a small class with an __init__ and a run() method is fine, avoid complex agent frameworks unless I ask for LangChain/CrewAI specifically).
+Loads the persisted ensemble weights (Step 6e) and current inventory, produces the adjusted demand forecast for each SKU-store, and returns/saves it in a simple structured format (e.g. a pandas DataFrame or JSON) for Agent 2 to consume.
+STEP 11 — Agent 2: Demand-Shift Explanation & Risk Classification Agent (Llama 3)
+
+Build src/agents/agent2_explanation_risk.py:
+
+Connects to a Llama 3 model served on our GPU server via Ollama, using call_llm(prompt, model_name=LLAMA3_MODEL_NAME) from src/utils/llm_client.py (see GPU / LLM Serving Setup section below) — don't write a separate HTTP request here, reuse that helper.
+Input: the forecast history for a SKU (recent vs. prior period) plus relevant context (promotions, holidays, festivals).
+Task 1 — Plain-English explanation: prompt the model to explain, in simple business language, why the forecast spiked or dropped (e.g. "Sales for SKU123 are forecast to rise 40% next week, mainly due to the upcoming festival discount and a historical pattern of higher weekend demand.").
+Task 2 — Risk classification: prompt the model (or use simple rule-based logic combined with the LLM explanation) to classify the SKU into Green / Yellow / Red risk, and explain in a comment what each color means (e.g. Green = forecast stable and inventory healthy, Yellow = moderate uncertainty or borderline stock, Red = high stockout/overstock risk).
+Keep the prompt template in its own clearly labeled string variable at the top of the file so I can tune the wording later.
+STEP 12 — Agent 3: Reorder Decision Agent (DeepSeek-R1)
+
+Build src/agents/agent3_reorder_decision.py:
+
+Connects to a DeepSeek-R1 model on the same GPU server setup.
+Input: forecast, risk (from Agent 2), current_stock, safety_stock, lead_time_days, festival_calendar context.
+Output: reorder quantity and urgency (e.g. Low / Medium / High / Urgent), returned as clean structured JSON (ask the model to respond in JSON and parse it with a simple json.loads, with a try/except fallback if parsing fails).
+Keep the reasoning transparent: also store the model's explanation text alongside the structured decision so a human can review it.
+STEP 13 — Agent 4: Inventory Update & Feedback Agent
+
+Build src/agents/agent4_inventory_update.py:
+
+Receives reorder_quantity, purchase_order_date, and lead_time_days from Agent 3.
+Calculates inventory_arrival_date = purchase_order_date + lead_time_days.
+On/after the arrival date, updates inventory: new_inventory = actual_stock_on_arrival_date + reorder_quantity.
+Appends the updated inventory record (SKU, store, date, new inventory level, PO reference) as a new row and writes it to the S3 Raw Bucket (same location Step 1 reads from), so the pipeline naturally feeds back into future retraining cycles.
+Explain in a comment why this closes the loop: today's decisions become tomorrow's training data.
+GPU / LLM Serving Setup (CDAC PARAM Shavak GPU server)
+
+We are hosting Llama 3 (used by Agent 2) and DeepSeek-R1 (used by Agent 3) on a CDAC PARAM Shavak GPU server, hostname EntParamShavak (Ubuntu 24.04 LTS), with 20GB VRAM (expandable to 25GB), running Ollama as the local model server (default port 11434).
+
+This is how the tunnel is actually set up (confirmed directly from my MobaXterm screenshots — build to match this exactly, don't invent a different setup or a different tool):
+
+I open a normal SSH session to student22@192.168.6.50 using MobaXterm. My terminal session confirms the server as EntParamShavak, Ubuntu 24.04 LTS, and logs in as student22.
+Port forwarding is a saved profile created with MobaXterm's built-in graphical SSH Tunnel tool (Tools → Tunneling → "New SSH tunnel" → "Local port forwarding"), configured with exactly these values:
+Forwarded local port: 11434
+SSH server: 192.168.6.50, port 22, login student22
+Remote destination: 127.0.0.1:11434 (this is where Ollama listens, on the GPU box itself)
+I start and stop this tunnel manually from the separate "MobaSSHTunnel" window, using its "Start all tunnels" / "Stop all tunnels" buttons. This window and its saved tunnel profile run completely independently of our app — our code never touches it.
+
+Hard rule — no SSH scripting of any kind. Do NOT write any Python, bash, or PowerShell code anywhere in this project that opens, spawns, manages, or auto-reconnects an SSH tunnel (no subprocess calls to ssh -N -L ..., no paramiko/fabric tunnel helpers, no "ensure tunnel" watchdog functions). I'm giving you two reference files from an older project of mine (gpu_integration_blueprint.md and gpu_setup_guide.md) purely as background reading on how a similar GPU-serving setup was structured before — they contain an auto-spawning SSH tunnel script (a gpu_tunnel.py / ensure_gpu_tunnel() helper, and some raw ssh -N -L ... commands in their setup steps). That specific tunnel-spawning pattern must NOT be reused here in any form, not even a simplified version — it doesn't match how I actually work (MobaXterm GUI, started by hand). Our code should only ever assume the tunnel is either already running (because I started it in MobaXterm) or not, and handle the "not running" case with a clear printed message — never by trying to open the tunnel itself.
+
+Aside from that one exception, treat gpu_integration_blueprint.md and gpu_setup_guide.md as loose inspiration only, not code to copy. Where they're useful is the general shape of the problem (health-check a local port before calling it, fail gracefully with one clear message, keep GPU-heavy calls from overlapping when VRAM is tight) — reuse those ideas in your own much simpler words and variable names, specific to Inventra AI's own .env variables and models. Do not carry over their model names (Qwen, FinLlama, etc.), their hardcoded GROQ_API_KEY-style demo key, or any of their OCR/embedding-specific code — none of that applies to this project.
+
+Do the following in code:
+
+.env.example — add these (demo placeholder values only):
+   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   LLAMA3_MODEL_NAME=llama3
+   DEEPSEEK_MODEL_NAME=deepseek-r1
+   # Optional cloud fallback - OFF by default, we haven't picked a provider yet
+   LLM_FALLBACK_ENABLED=false
+   LLM_FALLBACK_API_KEY=demo_key
+src/utils/llm_client.py — two small, plain functions, written from scratch for Inventra AI (using the reference files only as loose inspiration for the pattern, per the rule above):
+is_ollama_reachable(host, port, timeout=1.5): uses Python's built-in socket module to do a quick ~1.5 second connection check to the forwarded port before trying to call the model. This mirrors how the tunnel's status looks in MobaXterm — we're just confirming the door is open, not opening it ourselves.
+call_llm(prompt, model_name, system_prompt="You are a helpful inventory assistant."): if is_ollama_reachable() is True, sends a plain HTTP POST to OLLAMA_BASE_URL/api/generate with {"model": model_name, "prompt": prompt, "system": system_prompt, "stream": False}, wrapped in a simple try/except. If it's False, print a clear beginner message: "Can't reach the GPU server on port 11434 — open MobaXterm and click 'Start all tunnels', then try again." — do not attempt to fix it in code.
+Add one small, off-by-default fallback hook: if LLM_FALLBACK_ENABLED=true in .env and the local call fails, print that we'd fall back to a cloud API, but leave the actual call as # TODO: ask me which provider (Groq/OpenAI/Anthropic) before wiring this in — we haven't chosen a fallback provider yet, so don't guess one, and never hardcode any API key.
+Since Ollama serves multiple models through the same port (11434), Agent 2 (Llama 3) and Agent 3 (DeepSeek-R1) both just call call_llm() with a different model_name — we only need the one tunnel already configured in MobaXterm, not a second port per model.
+Given 20–25GB VRAM, note in a comment that Llama 3 8B and a quantized DeepSeek-R1 (7B/8B, 4-bit/8-bit) should each fit comfortably on their own; if we ever need both loaded into VRAM at the same time, flag that we should check headroom with nvidia-smi on the server first rather than assume it fits, and ask me to confirm before adding any concurrent-loading logic.
+Cloud Infrastructure — Terraform
+
+Build infra/terraform/ with simple, clearly-commented .tf files (not one giant file — split by concern):
+
+s3.tf: raw bucket and curated bucket, with versioning enabled.
+iam.tf: an IAM role/policy for SageMaker and S3 access (least-privilege, demo-friendly).
+sagemaker.tf: SageMaker execution role and any notebook/training resources we need.
+variables.tf: all configurable values (bucket names, region, etc.) as variables, no hardcoded values in the resource files.
+terraform.tfvars.example: demo/placeholder values only, never real credentials.
+outputs.tf: outputs like bucket ARNs and role ARNs that other scripts will need.
+
+Explain in a short infra/terraform/README.md (beginner language) how to run terraform init, terraform plan, and terraform apply, and remind me to never commit terraform.tfvars (only the .example version) or .terraform/ state files with real values.
+
+HOW WE'LL WORK TOGETHER
+Build one step at a time, in the order above (Step 0 → Step 13, plus Terraform and GPU setup when we reach the steps that need them).
+After each step, tell me: (a) what file(s) you created/changed, (b) the exact command to run to test it, and (c) what output I should expect to see.
+Don't move to the next step until I confirm the current one works.
+If my raw data's actual column/table names differ from your assumptions, stop and ask me rather than guessing.
+Keep every file beginner-readable — if you're about to write something clever/compact, simplify it and add a comment instead.
+
+Start now with Step 0 (project setup) and then Step 1 (upload raw data to S3). Ask me any clarifying questions about my actual dataset files before writing the ingestion code.
+
+take reference from the data/raw i have provided the dataset in this file structure
+</user_query>
