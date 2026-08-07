@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Inventra AI
 
 **Enterprise Demand Intelligence & Autonomous Replenishment Platform**
