@@ -4,6 +4,9 @@ const links = [
   { to: "/today", label: "Today" },
   { to: "/outlook", label: "Outlook" },
   { to: "/why", label: "Why" },
+  { to: "/demand-trend", label: "Demand Trend" },
+  { to: "/suppliers", label: "Suppliers" },
+  { to: "/ai-agents", label: "AI Agents" },
 ];
 
 export function AppShell() {
@@ -14,7 +17,7 @@ export function AppShell() {
           <NavLink to="/" className="font-display text-xl font-bold tracking-tight text-ink">
             Inventra
           </NavLink>
-          <nav className="flex items-center gap-1 text-sm font-medium text-ink-soft md:gap-2">
+          <nav className="flex flex-wrap items-center gap-1 text-sm font-medium text-ink-soft md:gap-2">
             {links.map((link) => (
               <NavLink
                 key={link.to}

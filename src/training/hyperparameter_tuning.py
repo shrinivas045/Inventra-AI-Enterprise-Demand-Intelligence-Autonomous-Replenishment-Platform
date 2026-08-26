@@ -69,14 +69,18 @@ warnings.filterwarnings("ignore")
 
 # Keep this grid small enough for a laptop beginner run
 # (raise sizes later once you are comfortable)
+# Laptop-friendly grid:
+# 2 x 2 x 2 = 8 combinations.
+# With 2 TimeSeriesSplit folds this means only 16 model fits.
 XGB_PARAM_GRID = {
     "max_depth": [4, 6],
     "learning_rate": [0.05, 0.1],
-    "subsample": [0.8, 1.0],
-    "colsample_bytree": [0.8, 1.0],
-    "min_child_weight": [1, 5],
-    "reg_lambda": [1.0, 5.0],
-    "reg_alpha": [0.0, 0.5],
+    "n_estimators": [100, 200],
+    "subsample": [0.8],
+    "colsample_bytree": [0.8],
+    "min_child_weight": [1],
+    "reg_lambda": [1.0],
+    "reg_alpha": [0.0],
 }
 
 PROPHET_PARAM_GRID = {
@@ -146,9 +150,9 @@ def tune_xgboost_gridsearchcv(config, out_dir):
     df = df.sort_values("date").reset_index(drop=True)
 
     train_df, holdout_df = time_based_split(df, val_days=28)
+    # get_feature_columns() already removes known leaky columns,
+    # including zero_ratio_12w. Do NOT add zero_ratio_12w back here.
     feature_cols = get_feature_columns(train_df)
-    if "zero_ratio_12w" in train_df.columns and "zero_ratio_12w" not in feature_cols:
-        feature_cols.append("zero_ratio_12w")
 
     x_train = train_df[feature_cols].fillna(0)
     y_train = train_df["units_sold"].fillna(0)
@@ -156,7 +160,9 @@ def tune_xgboost_gridsearchcv(config, out_dir):
     y_holdout = holdout_df["units_sold"].fillna(0)
 
     n_combos = count_grid_combinations(XGB_PARAM_GRID)
-    n_splits = int(config.get("HPO_CV_SPLITS", "3"))
+    # Cap local CV at 2 folds so Step 7 stays practical on a laptop.
+    # You can increase this later when running on a stronger machine.
+    n_splits = min(int(config.get("HPO_CV_SPLITS", "2")), 2)
     print(f"  Parameter combinations: {n_combos}")
     print(f"  CV splits (TimeSeriesSplit): {n_splits}")
     print(f"  Total model fits roughly: {n_combos * n_splits} (+1 final refit)")
@@ -165,9 +171,9 @@ def tune_xgboost_gridsearchcv(config, out_dir):
     base_model = xgb.XGBRegressor(
         objective="reg:tweedie",
         tweedie_variance_power=1.5,
-        n_estimators=100,
         random_state=42,
-        n_jobs=4,
+        n_jobs=2,
+        tree_method="hist",
     )
 
     # Lower WAPE is better => greater_is_better=False
@@ -204,7 +210,6 @@ def tune_xgboost_gridsearchcv(config, out_dir):
     best_model = grid.best_estimator_
     holdout_pred = np.clip(best_model.predict(x_holdout), 0, None)
     holdout_metrics = all_metrics(y_holdout.values, holdout_pred)
-    holdout_wape = holdout_metrics["WAPE"]
     print("  Held-out 28-day metrics:")
     for name, value in holdout_metrics.items():
         print(f"    {name}: {value:.4f}")

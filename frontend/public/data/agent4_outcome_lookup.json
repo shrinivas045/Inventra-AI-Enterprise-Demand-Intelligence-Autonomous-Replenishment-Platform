@@ -1,0 +1,68 @@
+{
+  "P00001__S009": {
+    "product_id": "P00001",
+    "store_id": "S009",
+    "purchase_order_date": "2026-08-18",
+    "inventory_arrival_date": "2026-08-30",
+    "po_reference": "PO-P00001-S009-2026-08-18",
+    "reorder_quantity": 8.651,
+    "new_inventory": 20.651,
+    "inventory_before": 12.0,
+    "status": "applied",
+    "outcome": "Receipt posted: +8.65 units on 2026-08-30 (from PO-P00001-S009-2026-08-18). Inventory moved from 12.0 -> 20.65."
+  },
+  "P00001__S002": {
+    "product_id": "P00001",
+    "store_id": "S002",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S007": {
+    "product_id": "P00001",
+    "store_id": "S007",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S004": {
+    "product_id": "P00001",
+    "store_id": "S004",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S008": {
+    "product_id": "P00001",
+    "store_id": "S008",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S006": {
+    "product_id": "P00001",
+    "store_id": "S006",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S001": {
+    "product_id": "P00001",
+    "store_id": "S001",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S010": {
+    "product_id": "P00001",
+    "store_id": "S010",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S005": {
+    "product_id": "P00001",
+    "store_id": "S005",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  },
+  "P00001__S003": {
+    "product_id": "P00001",
+    "store_id": "S003",
+    "status": "no_action",
+    "outcome": "No reorder required this cycle \u2014 inventory is healthy."
+  }
+}

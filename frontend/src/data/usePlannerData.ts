@@ -1,10 +1,23 @@
 import { useEffect, useState } from "react";
-import type { Agent4Summary, AgentRow, EvaluationSummary } from "../types";
+import type {
+  Agent4Outcome,
+  Agent4Summary,
+  AgentRow,
+  DemandTrend,
+  EvaluationSummary,
+  SuppliersByStore,
+  SuppliersSummary,
+} from "../types";
 
 export type PlannerData = {
   rows: AgentRow[];
   summary: Agent4Summary | null;
   evaluation: EvaluationSummary | null;
+  suppliers: SuppliersSummary | null;
+  suppliersByStore: SuppliersByStore | null;
+  productToSupplier: Record<string, string> | null;
+  demandTrend: DemandTrend | null;
+  agent4Outcomes: Record<string, Agent4Outcome> | null;
   loading: boolean;
   error: string | null;
 };
@@ -44,6 +57,11 @@ export function usePlannerData(): PlannerData {
   const [rows, setRows] = useState<AgentRow[]>([]);
   const [summary, setSummary] = useState<Agent4Summary | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
+  const [suppliers, setSuppliers] = useState<SuppliersSummary | null>(null);
+  const [suppliersByStore, setSuppliersByStore] = useState<SuppliersByStore | null>(null);
+  const [productToSupplier, setProductToSupplier] = useState<Record<string, string> | null>(null);
+  const [demandTrend, setDemandTrend] = useState<DemandTrend | null>(null);
+  const [agent4Outcomes, setAgent4Outcomes] = useState<Record<string, Agent4Outcome> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +70,18 @@ export function usePlannerData(): PlannerData {
 
     async function load() {
       try {
-        const [a1, a2, a3, a4, evalSummary] = await Promise.all([
+        const [
+          a1,
+          a2,
+          a3,
+          a4,
+          evalSummary,
+          suppliersSummary,
+          suppliersByStoreRaw,
+          productSupplier,
+          trend,
+          a4Outcomes,
+        ] = await Promise.all([
           loadJson<AgentRow[]>("/data/agent1.json"),
           loadJson<AgentRow[]>("/data/agent2.json"),
           loadJson<AgentRow[]>("/data/agent3.json"),
@@ -60,12 +89,32 @@ export function usePlannerData(): PlannerData {
           loadJson<EvaluationSummary>("/data/evaluation_summary.json").catch(
             () => null,
           ),
+          loadJson<SuppliersSummary>("/data/suppliers_summary.json").catch(
+            () => null,
+          ),
+          loadJson<SuppliersByStore>("/data/suppliers_by_store.json").catch(
+            () => null,
+          ),
+          loadJson<{ product_to_supplier: Record<string, string> }>(
+            "/data/product_supplier_lookup.json",
+          )
+            .then((res) => res.product_to_supplier)
+            .catch(() => null),
+          loadJson<DemandTrend>("/data/demand_trend.json").catch(() => null),
+          loadJson<Record<string, Agent4Outcome>>(
+            "/data/agent4_outcome_lookup.json",
+          ).catch(() => null),
         ]);
 
         if (cancelled) return;
         setRows(mergePlannerRows(a3, a2, a1));
         setSummary(a4);
         setEvaluation(evalSummary);
+        setSuppliers(suppliersSummary);
+        setSuppliersByStore(suppliersByStoreRaw);
+        setProductToSupplier(productSupplier);
+        setDemandTrend(trend);
+        setAgent4Outcomes(a4Outcomes);
         setError(null);
       } catch (err) {
         if (cancelled) return;
@@ -81,7 +130,18 @@ export function usePlannerData(): PlannerData {
     };
   }, []);
 
-  return { rows, summary, evaluation, loading, error };
+  return {
+    rows,
+    summary,
+    evaluation,
+    suppliers,
+    suppliersByStore,
+    productToSupplier,
+    demandTrend,
+    agent4Outcomes,
+    loading,
+    error,
+  };
 }
 
 export function urgencyRank(urgency?: string): number {
@@ -94,15 +154,25 @@ export function urgencyRank(urgency?: string): number {
   return map[urgency ?? ""] ?? 9;
 }
 
-export function formatQty(value?: number): string {
-  if (value === undefined || Number.isNaN(value)) return "—";
+export function formatQty(value?: number | null): string {
+  if (value === undefined || value === null || Number.isNaN(value)) return "—";
   return value.toLocaleString(undefined, {
     maximumFractionDigits: 1,
   });
 }
 
-export function formatPct(value?: number): string {
-  if (value === undefined || Number.isNaN(value)) return "—";
+export function formatPct(value?: number | null): string {
+  if (value === undefined || value === null || Number.isNaN(value)) return "—";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(1)}%`;
+}
+
+export function formatDays(value?: number | null): string {
+  if (value === undefined || value === null || Number.isNaN(value)) return "N/A";
+  return `${value.toFixed(1)} d`;
+}
+
+export function keyFor(productId?: string, storeId?: string): string | null {
+  if (!productId || !storeId) return null;
+  return `${productId}__${storeId}`;
 }

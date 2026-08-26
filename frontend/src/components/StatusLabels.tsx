@@ -31,3 +31,24 @@ export function UrgencyLabel({ urgency }: UrgencyProps) {
 
   return <span className={`font-semibold ${tone}`}>{value}</span>;
 }
+
+export function StatusPill({ status }: { status?: string }) {
+  const value = status ?? "N/A";
+  const tone: Record<string, string> = {
+    Excellent: "bg-sea/10 text-sea ring-sea/20",
+    Good: "bg-sea/10 text-sea ring-sea/20",
+    Average: "bg-mist text-ink ring-line",
+    Busy: "bg-warn/10 text-warn ring-warn/20",
+    Completed: "bg-sea/10 text-sea ring-sea/20",
+    Available: "bg-sea/10 text-sea ring-sea/20",
+    "Not available": "bg-mist text-ink-soft ring-line",
+  };
+  const cls = tone[value] ?? "bg-mist text-ink ring-line";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${cls}`}
+    >
+      {value}
+    </span>
+  );
+}

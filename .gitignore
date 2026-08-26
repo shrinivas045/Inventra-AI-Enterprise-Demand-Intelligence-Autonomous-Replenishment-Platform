@@ -44,3 +44,6 @@ Thumbs.db
 data/curated/**
 !data/curated/.gitkeep
 !data/raw/.gitkeep
+
+# Training logs and checkpoints
+lightning_logs/
